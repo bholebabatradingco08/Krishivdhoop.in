@@ -526,7 +526,11 @@ document.getElementById('year').textContent = new Date().getFullYear();
         mrp.textContent = "MRP: ₹" + product.mrp;
         card.appendChild(mrp);
       }
-
+       const addButton = document.createElement("button");
+addButton.textContent = "ADD TO BAG";
+addButton.type = "button";
+addButton.onclick = () => addCart(product.name);
+card.appendChild(addButton);
       container.appendChild(card);
     });
 
