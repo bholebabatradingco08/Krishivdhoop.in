@@ -261,5 +261,120 @@ function showCart() {
 }
 document.getElementById('year').textContent = new Date().getFullYear();
 </script>
+  
+<style>
+#krishiv-live-products {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:22px;
+  margin:25px 0;
+}
+.krishiv-product-card {
+  background:#fff;
+  border:1px solid #e7d8b9;
+  border-radius:12px;
+  padding:15px;
+  color:#342719;
+  box-shadow:0 4px 14px rgba(0,0,0,.06);
+}
+.krishiv-product-card img {
+  width:100%;
+  height:210px;
+  object-fit:contain;
+  border-radius:8px;
+  background:#faf7f0;
+}
+.krishiv-product-card h3 {
+  font-size:17px;
+  margin:12px 0 7px;
+}
+.krishiv-product-card p {
+  font-size:14px;
+  line-height:1.5;
+}
+.krishiv-product-price {
+  color:#9b7436;
+  font-size:18px;
+  font-weight:bold;
+}
+</style>
+
+<script>
+(async function loadKrishivProducts() {
+  const heading = [...document.querySelectorAll("h1,h2,h3")]
+    .find(el => el.textContent.toLowerCase().includes("explore our collections"));
+
+  if (!heading) {
+    console.error("Collections heading not found");
+    return;
+  }
+
+  let container = document.getElementById("krishiv-live-products");
+
+  if (!container) {
+    container = document.createElement("div");
+    container.id = "krishiv-live-products";
+    heading.insertAdjacentElement("afterend", container);
+  }
+
+  container.innerHTML = "<p>Loading products...</p>";
+
+  try {
+    const response = await fetch(
+      "https://krishivdhoop-api.bholebabatradingco08.workers.dev/api/products"
+    );
+
+    if (!response.ok) throw new Error("Products could not load");
+
+    const data = await response.json();
+    const products = data.products || [];
+
+    container.innerHTML = "";
+
+    if (!products.length) {
+      container.innerHTML = "<p>Products coming soon.</p>";
+      return;
+    }
+
+    products.forEach(product => {
+      const card = document.createElement("article");
+      card.className = "krishiv-product-card";
+
+      if (product.image_url) {
+        const image = document.createElement("img");
+        image.src = product.image_url;
+        image.alt = product.name || "KRISHIV DHOOP Product";
+        image.loading = "lazy";
+        card.appendChild(image);
+      }
+
+      const name = document.createElement("h3");
+      name.textContent = product.name || "";
+      card.appendChild(name);
+
+      const description = document.createElement("p");
+      description.textContent = product.description || "";
+      card.appendChild(description);
+
+      const price = document.createElement("div");
+      price.className = "krishiv-product-price";
+      price.textContent = "₹" + Number(product.price || 0);
+      card.appendChild(price);
+
+      if (Number(product.mrp) > Number(product.price)) {
+        const mrp = document.createElement("p");
+        mrp.textContent = "MRP: ₹" + product.mrp;
+        card.appendChild(mrp);
+      }
+
+      container.appendChild(card);
+    });
+
+  } catch (error) {
+    container.innerHTML = "<p>Products load nahi ho paaye. Please try again.</p>";
+    console.error(error);
+  }
+})();
+</script>
 </body>
 </html>
