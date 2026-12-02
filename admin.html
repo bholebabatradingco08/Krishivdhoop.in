@@ -68,9 +68,33 @@ th,td{padding:10px;border-bottom:1px solid #eadfcf;text-align:left;vertical-alig
 
   <section id="dashboard" class="hidden">
     <div class="tabs">
-      <button id="productsTab" class="active" onclick="showTab('products')">Products</button>
-      <button id="ordersTab" onclick="showTab('orders')">Orders</button>
+  <button id="overviewTab" class="active" onclick="showTab('overview')">Dashboard</button>
+  <button id="productsTab" onclick="showTab('products')">Products</button>
+  <button id="ordersTab" onclick="showTab('orders')">Orders</button>
     </div>
+    <section id="overviewSection">
+  <div class="panel">
+    <h2>Business Overview</h2>
+    <div class="grid">
+      <div class="item">
+        <h3>Total Sales</h3>
+        <h2 id="totalSales">₹0</h2>
+      </div>
+      <div class="item">
+        <h3>Total Orders</h3>
+        <h2 id="totalOrders">0</h2>
+      </div>
+      <div class="item">
+        <h3>Delivered Orders</h3>
+        <h2 id="deliveredOrders">0</h2>
+      </div>
+      <div class="item">
+        <h3>Cancelled Orders</h3>
+        <h2 id="cancelledOrders">0</h2>
+      </div>
+    </div>
+  </div>
+    </section>
 
     <section id="productsSection">
       <div class="panel">
