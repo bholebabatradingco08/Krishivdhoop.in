@@ -345,14 +345,23 @@ function removeCartItem(index) {
   renderCart();
 }
 
+
+
 function openCheckout() {
   if (!cart.length) {
     alert('Your cart is empty.');
     return;
   }
 
-  const box = document.getElementById('krishiv-cart-box');
-  box.style.display = 'block';
+  let box = document.getElementById('krishiv-cart-box');
+
+  if (!box) {
+    showCart();
+    box = document.getElementById('krishiv-cart-box');
+  }
+
+  if (!box) return;
+
   box.innerHTML = `
     <div style="background:#fffaf0;color:#342719;padding:22px;border-radius:14px;width:100%;max-width:420px;">
       <h2>Checkout</h2>
@@ -367,9 +376,9 @@ function openCheckout() {
       <p id="krishiv-order-message"></p>
     </div>`;
 
-  document.getElementById('krishiv-order-form').onsubmit =
-    submitCodOrder;
+  document.getElementById('krishiv-order-form').onsubmit = submitCodOrder;
 }
+
 
 async function submitCodOrder(event) {
   event.preventDefault();
