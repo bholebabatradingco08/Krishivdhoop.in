@@ -11,11 +11,12 @@ body{margin:0;background:#f5efe4;color:#342719;font-family:Arial,sans-serif}
 header{background:#342719;color:#fff;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 header h1{font-size:20px;margin:0;letter-spacing:2px}
 header small{display:block;color:#e4c88c;margin-top:5px}
-button{border:0;border-radius:7px;padding:11px 16px;background:#a47c3e;color:white;font-weight:bold;cursor:pointer}
+button{border:0;border-radius:7px;padding:11px 15px;background:#a47c3e;color:white;font-weight:bold;cursor:pointer}
 button.secondary{background:#6d6255}
 button.danger{background:#a33b2e}
+button.green{background:#218c52}
 button:disabled{opacity:.5}
-.wrap{max-width:1100px;margin:25px auto;padding:0 15px}
+.wrap{max-width:1150px;margin:25px auto;padding:0 15px}
 .panel{background:#fff;border:1px solid #dfc99e;border-radius:13px;padding:20px;margin-bottom:18px;box-shadow:0 3px 12px #3427190d}
 .login{max-width:420px;margin:70px auto}
 h2{font-size:21px;margin:0 0 18px}
@@ -24,28 +25,36 @@ label{display:block;font-size:13px;font-weight:bold;margin:12px 0 6px}
 input,textarea,select{width:100%;padding:12px;border:1px solid #d8c9ad;border-radius:7px;font-size:15px;background:#fff;color:#342719}
 textarea{min-height:75px;resize:vertical}
 .full{width:100%;margin-top:15px}
-.tabs{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:18px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
 .tabs button{background:#d9c7a5;color:#342719}
 .tabs button.active{background:#a47c3e;color:#fff}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
 .row>*{flex:1}
 .muted{color:#806f58;font-size:13px}
 .msg{padding:11px;border-radius:7px;margin:12px 0;background:#f3ead8;color:#49381f;white-space:pre-wrap}
-.item{border:1px solid #e6d8bf;border-radius:9px;padding:14px;margin:10px 0;background:#fffdf9}
+.item{border:1px solid #e6d8bf;border-radius:9px;padding:14px;margin:10px 0;background:#fffdf9;overflow-wrap:anywhere}
 .item h3{margin-bottom:7px}
-.item p{margin:5px 0;font-size:14px;overflow-wrap:anywhere}
+.item p{margin:5px 0;font-size:14px}
 .item img{width:75px;height:75px;object-fit:cover;border-radius:7px;float:right}
 .item-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .item-actions button{padding:9px 12px}
+.stat{border:1px solid #e6d8bf;border-radius:9px;padding:15px;background:#fffdf9;cursor:pointer}
+.stat small{display:block;color:#806f58;margin-bottom:8px}
+.stat strong{font-size:23px}
 .hidden{display:none!important}
-table{width:100%;border-collapse:collapse;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:550px}
 th,td{padding:10px;border-bottom:1px solid #eadfcf;text-align:left;vertical-align:top}
 .table-wrap{overflow-x:auto}
-@media(max-width:650px){.grid{grid-template-columns:1fr}.wrap{margin:15px auto;padding:0 10px}.panel{padding:15px}header h1{font-size:16px}}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.section-title h2{margin:0}
+@media(max-width:750px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.wrap{margin:15px auto;padding:0 10px}.panel{padding:15px}header h1{font-size:16px}.stat strong{font-size:19px}}
 </style>
 </head>
 <body>
+
 <header>
   <div>
     <h1>KRISHIV DHOOP</h1>
@@ -55,113 +64,315 @@ th,td{padding:10px;border-bottom:1px solid #eadfcf;text-align:left;vertical-alig
 </header>
 
 <div class="wrap">
-  <section id="loginPanel" class="panel login">
-    <h2 style="text-align:center">Admin Login</h2>
-    <p class="muted" style="text-align:center">Fragrance for Every Prayer</p>
-    <form id="loginForm">
-      <label for="password">Admin Password</label>
-      <input id="password" type="password" placeholder="Enter admin password" required>
-      <button class="full" type="submit">LOGIN</button>
-    </form>
-    <div id="loginMsg" class="msg hidden"></div>
-  </section>
 
-  <section id="dashboard" class="hidden">
-    <div class="tabs">
-  <button id="overviewTab" class="active" onclick="showTab('overview')">Dashboard</button>
-  <button id="productsTab" onclick="showTab('products')">Products</button>
-  <button id="ordersTab" onclick="showTab('orders')">Orders</button>
-    </div>
-    <section id="overviewSection">
-  <div class="panel">
-    <h2>Business Overview</h2>
-    <div class="grid">
-      <div class="item" onclick="showTab('orders')" style="cursor:pointer">
-        <h3>Total Sales</h3>
-        <h2 id="totalSales">₹0</h2>
-      </div>
-      <div class="item" onclick="showTab('orders')" style="cursor:pointer">
-        <h3>Total Orders</h3>
-        <h2 id="totalOrders">0</h2>
-      </div>
-      <div class="item" onclick="showTab('orders')" style="cursor:pointer">    
-        <h3>Delivered Orders</h3>
-        <h2 id="deliveredOrders">0</h2>
-      </div>
-      <div class="item" onclick="showTab('orders')" style="cursor:pointer">    
-        <h3>Cancelled Orders</h3>
-        <h2 id="cancelledOrders">0</h2>
-      </div>
-    </div>
+<section id="loginPanel" class="panel login">
+  <h2 style="text-align:center">Admin Login</h2>
+  <p class="muted" style="text-align:center">Fragrance for Every Prayer</p>
+  <form id="loginForm">
+    <label for="password">Admin Password</label>
+    <input id="password" type="password" placeholder="Enter admin password" required>
+    <button class="full" type="submit">LOGIN</button>
+  </form>
+  <div id="loginMsg" class="msg hidden"></div>
+</section>
+
+<section id="dashboard" class="hidden">
+
+  <div class="tabs">
+    <button id="overviewTab" class="active" onclick="showTab('overview')">Dashboard</button>
+    <button id="productsTab" onclick="showTab('products')">Products</button>
+    <button id="ordersTab" onclick="showTab('orders')">Orders</button>
+    <button id="customersTab" onclick="showTab('customers')">Customers</button>
+    <button id="categoriesTab" onclick="showTab('categories')">Categories</button>
+    <button id="paymentsTab" onclick="showTab('payments')">Payments</button>
+    <button id="reportsTab" onclick="showTab('reports')">Reports</button>
+    <button id="campaignsTab" onclick="showTab('campaigns')">Advertisement</button>
+    <button id="settingsTab" onclick="showTab('settings')">Settings</button>
   </div>
-    </section>
 
-    <section id="productsSection">
-      <div class="panel">
-        <h2 id="productFormTitle">Add New Product</h2>
-        <form id="productForm">
-          <input type="hidden" id="productId">
-          <div class="grid">
-            <div>
-              <label>Product Name *</label>
-              <input id="pName" required placeholder="Product name">
-            </div>
-            <div>
-              <label>Category</label>
-              <input id="pCategory" placeholder="Dhoop Cone, Dhoop Stick etc.">
-            </div>
-            <div>
-              <label>Selling Price (₹) *</label>
-              <input id="pPrice" type="number" min="0" step="0.01" required>
-            </div>
-            <div>
-              <label>MRP (₹)</label>
-              <input id="pMrp" type="number" min="0" step="0.01">
-            </div>
-            <div>
-              <label>Stock Quantity</label>
-              <input id="pStock" type="number" min="0" step="1" value="0">
-            </div>
-            <div>
-              <label>Product Image URL</label>
-              <input id="pImage" type="url" placeholder="https://...">
-            </div>
-          </div>
-          <label>Description</label>
-          <textarea id="pDescription" placeholder="Product description"></textarea>
-          <div class="row">
-            <button type="submit" id="saveProductBtn">Save Product</button>
-            <button type="button" class="secondary" onclick="resetProductForm()">Clear</button>
-          </div>
-          <div id="productMsg" class="msg hidden"></div>
-        </form>
+  <!-- DASHBOARD -->
+  <section id="overviewSection">
+    <div class="panel">
+      <div class="section-title">
+        <h2>Business Overview</h2>
+        <button class="secondary" onclick="loadOverview()">Refresh</button>
       </div>
-      <div class="panel">
-        <div class="row">
-          <h2>All Products</h2>
-          <button type="button" class="secondary" onclick="loadProducts()">Refresh</button>
+      <div class="stats">
+        <div class="stat" onclick="showTab('orders')">
+          <small>Total Order Value</small>
+          <strong id="totalSales">₹0</strong>
         </div>
-        <div id="productsList">Loading products...</div>
-      </div>
-    </section>
-
-    <section id="ordersSection" class="hidden">
-      <div class="panel">
-        <div class="row">
-          <h2>Customer Orders</h2>
-          <button type="button" class="secondary" onclick="loadOrders()">Refresh Orders</button>
+        <div class="stat" onclick="showTab('orders')">
+          <small>Total Orders</small>
+          <strong id="totalOrders">0</strong>
         </div>
-        <div id="ordersList">Loading orders...</div>
+        <div class="stat" onclick="showTab('orders')">
+          <small>Delivered Orders</small>
+          <strong id="deliveredOrders">0</strong>
+        </div>
+        <div class="stat" onclick="showTab('orders')">
+          <small>Cancelled Orders</small>
+          <strong id="cancelledOrders">0</strong>
+        </div>
+        <div class="stat" onclick="showTab('payments')">
+          <small>Received Payments</small>
+          <strong id="receivedAmount">₹0</strong>
+        </div>
+        <div class="stat" onclick="showTab('payments')">
+          <small>Pending Payments</small>
+          <strong id="pendingAmount">₹0</strong>
+        </div>
+        <div class="stat" onclick="showTab('products')">
+          <small>Total Products</small>
+          <strong id="totalProducts">0</strong>
+        </div>
+        <div class="stat" onclick="showTab('customers')">
+          <small>Total Customers</small>
+          <strong id="totalCustomers">0</strong>
+        </div>
       </div>
-    </section>
+      <p class="muted">Order value is not profit. Received payments are based on orders marked Paid.</p>
+    </div>
   </section>
+
+  <!-- PRODUCTS -->
+  <section id="productsSection" class="hidden">
+    <div class="panel">
+      <h2 id="productFormTitle">Add New Product</h2>
+      <form id="productForm">
+        <input type="hidden" id="productId">
+        <div class="grid">
+          <div>
+            <label>Product Name *</label>
+            <input id="pName" required placeholder="Product name">
+          </div>
+          <div>
+            <label>Category</label>
+            <input id="pCategory" list="categoryOptions" placeholder="Select or enter category">
+            <datalist id="categoryOptions"></datalist>
+          </div>
+          <div>
+            <label>Selling Price (₹) *</label>
+            <input id="pPrice" type="number" min="0" step="0.01" required>
+          </div>
+          <div>
+            <label>MRP (₹)</label>
+            <input id="pMrp" type="number" min="0" step="0.01">
+          </div>
+          <div>
+            <label>Stock Quantity</label>
+            <input id="pStock" type="number" min="0" step="1" value="0">
+          </div>
+          <div>
+            <label>Product Image URL</label>
+            <input id="pImage" type="url" placeholder="https://...">
+          </div>
+        </div>
+        <label>Description</label>
+        <textarea id="pDescription" placeholder="Product description"></textarea>
+        <div class="row">
+          <button type="submit" id="saveProductBtn">Save Product</button>
+          <button type="button" class="secondary" onclick="resetProductForm()">Clear</button>
+        </div>
+        <div id="productMsg" class="msg hidden"></div>
+      </form>
+    </div>
+    <div class="panel">
+      <div class="section-title">
+        <h2>All Products</h2>
+        <button class="secondary" onclick="loadProducts()">Refresh</button>
+      </div>
+      <div id="productsList">Loading products...</div>
+    </div>
+  </section>
+
+  <!-- ORDERS -->
+  <section id="ordersSection" class="hidden">
+    <div class="panel">
+      <div class="section-title">
+        <h2>Customer Orders</h2>
+        <button class="secondary" onclick="loadOrders()">Refresh Orders</button>
+      </div>
+      <div id="ordersList">Loading orders...</div>
+    </div>
+  </section>
+
+  <!-- CUSTOMERS -->
+  <section id="customersSection" class="hidden">
+    <div class="panel">
+      <div class="section-title">
+        <h2>Customers</h2>
+        <button class="secondary" onclick="loadCustomers()">Refresh</button>
+      </div>
+      <div id="customersList">Loading customers...</div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section id="categoriesSection" class="hidden">
+    <div class="panel">
+      <h2>Manage Categories</h2>
+      <form id="categoryForm">
+        <input type="hidden" id="categoryId">
+        <label>Category Name *</label>
+        <input id="categoryName" required placeholder="e.g. Dhoop Cone">
+        <label>Description</label>
+        <textarea id="categoryDescription" placeholder="Category description"></textarea>
+        <div class="row">
+          <button type="submit" id="saveCategoryBtn">Add Category</button>
+          <button type="button" class="secondary" onclick="resetCategoryForm()">Clear</button>
+        </div>
+        <div id="categoryMsg" class="msg hidden"></div>
+      </form>
+    </div>
+    <div class="panel">
+      <h2>All Categories</h2>
+      <div id="categoriesList">Loading categories...</div>
+    </div>
+  </section>
+
+  <!-- PAYMENTS -->
+  <section id="paymentsSection" class="hidden">
+    <div class="panel">
+      <div class="section-title">
+        <h2>Payment Records</h2>
+        <button class="secondary" onclick="loadPayments()">Refresh</button>
+      </div>
+      <p class="muted">COD payments remain Pending until you manually mark the order as Paid.</p>
+      <div id="paymentsList">Loading payments...</div>
+    </div>
+  </section>
+
+  <!-- REPORTS -->
+  <section id="reportsSection" class="hidden">
+    <div class="panel">
+      <h2>Sales Reports</h2>
+      <label>Report Period</label>
+      <select id="reportPeriod" onchange="loadReports()">
+        <option value="daily">Daily</option>
+        <option value="weekly">Weekly</option>
+        <option value="monthly">Monthly</option>
+      </select>
+      <div id="reportsList">Loading reports...</div>
+    </div>
+  </section>
+
+  <!-- ADVERTISEMENT -->
+  <section id="campaignsSection" class="hidden">
+    <div class="panel">
+      <h2 id="campaignFormTitle">Add Advertisement Campaign</h2>
+      <form id="campaignForm">
+        <input type="hidden" id="campaignId">
+        <label>Campaign Name *</label>
+        <input id="campaignName" required placeholder="Campaign name">
+        <div class="grid">
+          <div>
+            <label>Platform</label>
+            <select id="campaignPlatform">
+              <option value="">Select platform</option>
+              <option>Meta / Facebook</option>
+              <option>Instagram</option>
+              <option>Google Ads</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div>
+            <label>Status</label>
+            <select id="campaignStatus">
+              <option>Planned</option>
+              <option>Active</option>
+              <option>Paused</option>
+              <option>Completed</option>
+            </select>
+          </div>
+          <div>
+            <label>Budget (₹)</label>
+            <input id="campaignBudget" type="number" min="0" value="0">
+          </div>
+          <div>
+            <label>Amount Spent (₹)</label>
+            <input id="campaignSpent" type="number" min="0" value="0">
+          </div>
+          <div>
+            <label>Clicks</label>
+            <input id="campaignClicks" type="number" min="0" value="0">
+          </div>
+          <div>
+            <label>Sales (₹)</label>
+            <input id="campaignSales" type="number" min="0" value="0">
+          </div>
+          <div>
+            <label>Start Date</label>
+            <input id="campaignStart" type="date">
+          </div>
+          <div>
+            <label>End Date</label>
+            <input id="campaignEnd" type="date">
+          </div>
+        </div>
+        <div class="row">
+          <button type="submit" id="saveCampaignBtn">Save Campaign</button>
+          <button type="button" class="secondary" onclick="resetCampaignForm()">Clear</button>
+        </div>
+        <div id="campaignMsg" class="msg hidden"></div>
+      </form>
+    </div>
+    <div class="panel">
+      <h2>Campaign Records</h2>
+      <p class="muted">Campaign figures are manually entered; they are not automatically imported from advertising platforms.</p>
+      <div id="campaignsList">Loading campaigns...</div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="settingsSection" class="hidden">
+    <div class="panel">
+      <h2>Store Settings</h2>
+      <form id="settingsForm">
+        <label>Store Name</label>
+        <input id="settingStoreName" name="store_name">
+        <label>Tagline</label>
+        <input id="settingTagline" name="tagline">
+        <label>Contact Number</label>
+        <input id="settingPhone" name="contact_phone">
+        <label>WhatsApp Number</label>
+        <input id="settingWhatsapp" name="whatsapp_number">
+        <label>Contact Email</label>
+        <input id="settingEmail" name="contact_email">
+        <label>Store Address</label>
+        <textarea id="settingAddress" name="store_address"></textarea>
+        <label>Homepage Banner Image URL</label>
+        <input id="settingBanner" name="banner_image" type="url" placeholder="https://...">
+        <label>Offer Text</label>
+        <input id="settingOffer" name="offer_text">
+        <label>Website Announcement</label>
+        <textarea id="settingAnnouncement" name="announcement"></textarea>
+        <button type="submit" id="saveSettingsBtn">Save Settings</button>
+        <div id="settingsMsg" class="msg hidden"></div>
+      </form>
+      <p class="muted">These settings are saved in the database. The customer website must be connected to them separately before they appear on the storefront.</p>
+    </div>
+  </section>
+
+</section>
 </div>
 
 <script>
 const API = "https://krishivdhoop-api.bholebabatradingco08.workers.dev";
 let authToken = sessionStorage.getItem("krishiv_admin_token") || "";
 
-function showMessage(id, message, isError=false){
+const tabNames = [
+  "overview","products","orders","customers","categories",
+  "payments","reports","campaigns","settings"
+];
+
+function money(value){
+  return "₹" + Number(value || 0).toLocaleString("en-IN", {
+    maximumFractionDigits: 2
+  });
+}
+
+function showMessage(id,message,isError=false){
   const el=document.getElementById(id);
   el.textContent=message;
   el.classList.remove("hidden");
@@ -170,22 +381,35 @@ function showMessage(id, message, isError=false){
 function hideMessage(id){
   document.getElementById(id).classList.add("hidden");
 }
-async function api(path, options={}){
-  const headers={"Content-Type":"application/json",...(options.headers||{})};
+
+async function api(path,options={}){
+  const headers={
+    "Content-Type":"application/json",
+    ...(options.headers||{})
+  };
   if(authToken) headers.Authorization="Bearer "+authToken;
+
   const response=await fetch(API+path,{...options,headers});
   let data={};
   try{data=await response.json()}catch(e){}
+
+  if(response.status===401 && authToken){
+    logout();
+    throw new Error("Session expired. Please login again.");
+  }
+
   if(!response.ok || data.success===false){
     throw new Error(data.message || data.error || "Request failed ("+response.status+")");
   }
   return data;
 }
+
 function setLoggedIn(on){
   document.getElementById("loginPanel").classList.toggle("hidden",on);
   document.getElementById("dashboard").classList.toggle("hidden",!on);
   document.getElementById("logoutBtn").classList.toggle("hidden",!on);
 }
+
 document.getElementById("loginForm").addEventListener("submit",async function(e){
   e.preventDefault();
   hideMessage("loginMsg");
@@ -193,15 +417,19 @@ document.getElementById("loginForm").addEventListener("submit",async function(e)
   const button=this.querySelector("button[type=submit]");
   button.disabled=true;
   button.textContent="PLEASE WAIT...";
+
   try{
-    const data=await api("/api/admin/login",{method:"POST",body:JSON.stringify({password})});
-    const token=data.token || data.accessToken || data.authToken;
-    if(!token) throw new Error("Login response did not contain an access token. Check the API login response.");
-    authToken=token;
+    const data=await api("/api/admin/login",{
+      method:"POST",
+      body:JSON.stringify({password})
+    });
+    if(!data.token) throw new Error("Login token not received.");
+
+    authToken=data.token;
     sessionStorage.setItem("krishiv_admin_token",authToken);
     document.getElementById("password").value="";
     setLoggedIn(true);
-    await loadProducts();
+    showTab("overview");
   }catch(error){
     showMessage("loginMsg",error.message,true);
   }finally{
@@ -209,67 +437,58 @@ document.getElementById("loginForm").addEventListener("submit",async function(e)
     button.textContent="LOGIN";
   }
 });
+
 function logout(){
   authToken="";
   sessionStorage.removeItem("krishiv_admin_token");
   setLoggedIn(false);
-  showTab("products");
+  showTab("overview");
 }
+
 function showTab(tab){
-  const products = tab === "products";
-  const orders = tab === "orders";
-  const overview = tab === "overview";
+  if(!tabNames.includes(tab)) tab="overview";
 
-  document.getElementById("overviewSection").classList.toggle("hidden", !overview);
-  document.getElementById("productsSection").classList.toggle("hidden", !products);
-  document.getElementById("ordersSection").classList.toggle("hidden", !orders);
+  tabNames.forEach(name=>{
+    document.getElementById(name+"Section").classList.toggle("hidden",name!==tab);
+    document.getElementById(name+"Tab").classList.toggle("active",name===tab);
+  });
 
-  document.getElementById("overviewTab").classList.toggle("active", overview);
-  document.getElementById("productsTab").classList.toggle("active", products);
-  document.getElementById("ordersTab").classList.toggle("active", orders);
+  const loaders={
+    overview:loadOverview,
+    products:loadProducts,
+    orders:loadOrders,
+    customers:loadCustomers,
+    categories:loadCategories,
+    payments:loadPayments,
+    reports:loadReports,
+    campaigns:loadCampaigns,
+    settings:loadSettings
+  };
 
-  if(products) loadProducts();
-  if(orders) loadOrders();
-  if(overview) loadOverview();
-    }
-  async function loadOverview(){
+  if(loaders[tab]) loaders[tab]();
+}
+
+// DASHBOARD
+async function loadOverview(){
   try{
-    const data = await api("/api/admin/orders");
-    const orders = data.orders || [];
+    const data=await api("/api/admin/dashboard");
+    const s=data.summary||{};
 
-    const validOrders = orders.filter(o =>
-      String(o.status || "").toLowerCase() !== "cancelled"
-    );
-
-    const sales = validOrders.reduce((sum, o) =>
-      sum + Number(o.total || 0), 0
-    );
-
-    const delivered = orders.filter(o =>
-      String(o.status || "").toLowerCase() === "delivered"
-    ).length;
-
-    const cancelled = orders.filter(o =>
-      String(o.status || "").toLowerCase() === "cancelled"
-    ).length;
-
-    document.getElementById("totalSales").textContent =
-      "₹" + sales.toLocaleString("en-IN");
-
-    document.getElementById("totalOrders").textContent =
-      orders.length;
-
-    document.getElementById("deliveredOrders").textContent =
-      delivered;
-
-    document.getElementById("cancelledOrders").textContent =
-      cancelled;
-
+    document.getElementById("totalSales").textContent=money(s.order_value);
+    document.getElementById("totalOrders").textContent=s.total_orders||0;
+    document.getElementById("deliveredOrders").textContent=s.delivered_orders||0;
+    document.getElementById("cancelledOrders").textContent=s.cancelled_orders||0;
+    document.getElementById("receivedAmount").textContent=money(s.received_amount);
+    document.getElementById("pendingAmount").textContent=money(s.pending_amount);
+    document.getElementById("totalProducts").textContent=s.total_products||0;
+    document.getElementById("totalCustomers").textContent=s.total_customers||0;
   }catch(error){
-    alert("Dashboard loading failed: " + error.message);
+    alert("Dashboard loading failed: "+error.message);
   }
-  }
-  function resetProductForm(){
+}
+
+// PRODUCTS
+function resetProductForm(){
   document.getElementById("productForm").reset();
   document.getElementById("productId").value="";
   document.getElementById("pStock").value="0";
@@ -277,9 +496,11 @@ function showTab(tab){
   document.getElementById("saveProductBtn").textContent="Save Product";
   hideMessage("productMsg");
 }
+
 document.getElementById("productForm").addEventListener("submit",async function(e){
   e.preventDefault();
   hideMessage("productMsg");
+
   const id=document.getElementById("productId").value;
   const product={
     name:document.getElementById("pName").value.trim(),
@@ -290,57 +511,87 @@ document.getElementById("productForm").addEventListener("submit",async function(
     image_url:document.getElementById("pImage").value.trim(),
     description:document.getElementById("pDescription").value.trim()
   };
+
   const button=document.getElementById("saveProductBtn");
   button.disabled=true;
+
   try{
     await api(id?"/api/admin/products/"+id:"/api/admin/products",{
-      method:id?"PUT":"POST",body:JSON.stringify(product)
+      method:id?"PUT":"POST",
+      body:JSON.stringify(product)
     });
     showMessage("productMsg",id?"Product updated successfully.":"Product added successfully.");
     resetProductForm();
     await loadProducts();
   }catch(error){
     showMessage("productMsg",error.message,true);
-  }finally{button.disabled=false;}
+  }finally{
+    button.disabled=false;
+  }
 });
+
 async function loadProducts(){
   const list=document.getElementById("productsList");
   list.textContent="Loading products...";
+
   try{
     const data=await api("/api/admin/products");
     const products=data.products||[];
-    if(!products.length){list.textContent="No products added yet.";return;}
+
+    if(!products.length){
+      list.textContent="No products added yet.";
+      return;
+    }
+
     list.innerHTML="";
     products.forEach(p=>{
       const item=document.createElement("div");
       item.className="item";
+
       const title=document.createElement("h3");
       title.textContent=p.name||"Unnamed Product";
       item.appendChild(title);
+
       if(p.image_url){
         const img=document.createElement("img");
-        img.src=p.image_url;img.alt=p.name||"Product";
+        img.src=p.image_url;
+        img.alt=p.name||"Product";
         img.onerror=()=>img.remove();
         item.insertBefore(img,title);
       }
+
       const details=document.createElement("p");
-      details.textContent="Category: "+(p.category||"-")+" | Price: ₹"+p.price+" | MRP: ₹"+(p.mrp||0)+" | Stock: "+(p.stock||0);
+      details.textContent="Category: "+(p.category||"-")+
+        " | Price: "+money(p.price)+
+        " | MRP: "+money(p.mrp)+
+        " | Stock: "+(p.stock||0);
       item.appendChild(details);
+
       const desc=document.createElement("p");
       desc.textContent=p.description||"";
       item.appendChild(desc);
+
       const actions=document.createElement("div");
       actions.className="item-actions";
+
       const edit=document.createElement("button");
       edit.textContent="Edit";
       edit.onclick=()=>editProduct(p);
+
       const del=document.createElement("button");
-      del.textContent="Delete";del.className="danger";
+      del.textContent="Delete";
+      del.className="danger";
       del.onclick=()=>deleteProduct(p.id);
-      actions.append(edit,del);item.appendChild(actions);list.appendChild(item);
+
+      actions.append(edit,del);
+      item.appendChild(actions);
+      list.appendChild(item);
     });
-  }catch(error){list.textContent="Could not load products: "+error.message;}
+  }catch(error){
+    list.textContent="Could not load products: "+error.message;
+  }
 }
+
 function editProduct(p){
   document.getElementById("productId").value=p.id;
   document.getElementById("pName").value=p.name||"";
@@ -354,96 +605,564 @@ function editProduct(p){
   document.getElementById("saveProductBtn").textContent="Update Product";
   document.getElementById("productForm").scrollIntoView({behavior:"smooth"});
 }
+
 async function deleteProduct(id){
   if(!confirm("Are you sure you want to delete this product?"))return;
   try{
     await api("/api/admin/products/"+id,{method:"DELETE"});
     await loadProducts();
-  }catch(error){alert("Delete failed: "+error.message);}
+  }catch(error){
+    alert("Delete failed: "+error.message);
+  }
 }
+
+// ORDERS
 async function loadOrders(){
   const list=document.getElementById("ordersList");
   list.textContent="Loading orders...";
+
   try{
     const data=await api("/api/admin/orders");
     const orders=data.orders||[];
-    if(!orders.length){list.textContent="No orders found.";return;}
+
+    if(!orders.length){
+      list.textContent="No orders found.";
+      return;
+    }
+
     list.innerHTML="";
     orders.forEach(o=>{
-      const item=document.createElement("div");item.className="item";
+      const item=document.createElement("div");
+      item.className="item";
+
       const heading=document.createElement("h3");
       heading.textContent="Order #"+o.id+" — "+(o.status||"Pending");
       item.appendChild(heading);
+
       const info=document.createElement("p");
       info.textContent="Customer: "+(o.customer_name||"-")+" | Phone: "+(o.phone||"-");
       item.appendChild(info);
+
       const address=document.createElement("p");
       address.textContent="Address: "+(o.address||"-");
       item.appendChild(address);
+
       const total=document.createElement("p");
-      total.textContent="Total: ₹"+(o.total||0)+" | Payment: "+(o.payment_method||"COD")+" | Date: "+(o.created_at||"-");
+      total.textContent="Total: "+money(o.total)+
+        " | Payment: "+(o.payment_method||"COD")+
+        " | Payment Status: "+(o.payment_status||"Pending")+
+        " | Date: "+(o.created_at||"-");
       item.appendChild(total);
+
       if(o.items_json){
         const items=document.createElement("p");
-        items.textContent="Items: "+o.items_json;
+        try{
+          const parsed=JSON.parse(o.items_json);
+          items.textContent="Items: "+parsed.map(x=>
+            x.name+" × "+x.quantity+" ("+money(x.price)+")"
+          ).join(", ");
+        }catch{
+          items.textContent="Items: "+o.items_json;
+        }
         item.appendChild(items);
       }
-      const label=document.createElement("label");label.textContent="Update Order Status";
-      const select=document.createElement("select");
+
+      const statusLabel=document.createElement("label");
+      statusLabel.textContent="Order Status";
+      const statusSelect=document.createElement("select");
+
       ["Pending","Confirmed","Processing","Shipped","Delivered","Cancelled"].forEach(s=>{
-        const option=document.createElement("option");option.value=s;option.textContent=s;
+        const option=document.createElement("option");
+        option.value=s;
+        option.textContent=s;
         if(s===o.status)option.selected=true;
-        select.appendChild(option);
+        statusSelect.appendChild(option);
       });
-      const update=document.createElement("button");update.textContent="Update Status";
+
+      const paymentLabel=document.createElement("label");
+      paymentLabel.textContent="Payment Status";
+      const paymentSelect=document.createElement("select");
+
+      ["Pending","Paid","Failed","Refunded"].forEach(s=>{
+        const option=document.createElement("option");
+        option.value=s;
+        option.textContent=s;
+        if(s===(o.payment_status||"Pending"))option.selected=true;
+        paymentSelect.appendChild(option);
+      });
+
+      const update=document.createElement("button");
+      update.textContent="Save Order & Payment";
+      update.style.marginTop="12px";
+
       update.onclick=async()=>{
         update.disabled=true;
         try{
-          await api("/api/admin/orders/"+o.id,{method:"PATCH",body:JSON.stringify({status:select.value})});
-          alert("Order status updated.");
+          await api("/api/admin/orders/"+o.id,{
+            method:"PATCH",
+            body:JSON.stringify({
+              status:statusSelect.value,
+              payment_status:paymentSelect.value
+            })
+          });
+          alert("Order and payment updated.");
           await loadOrders();
-        }catch(error){alert("Update failed: "+error.message);}
-        finally{update.disabled=false;}
+        }catch(error){
+          alert("Update failed: "+error.message);
+        }finally{
+          update.disabled=false;
+        }
       };
-      item.append(label,select,update);
 
-const whatsapp = document.createElement("button");
-whatsapp.textContent = "Send WhatsApp";
-whatsapp.style.background = "#218c52";
-whatsapp.style.marginTop = "10px";
+      item.append(statusLabel,statusSelect,paymentLabel,paymentSelect,update);
 
-whatsapp.onclick = () => {
-  let phone = String(o.phone || "").replace(/\D/g, "");
+      const whatsapp=document.createElement("button");
+      whatsapp.textContent="Send WhatsApp";
+      whatsapp.className="green";
+      whatsapp.style.marginTop="10px";
 
-  if (phone.length === 10) phone = "91" + phone;
+      whatsapp.onclick=()=>{
+        let phone=String(o.phone||"").replace(/\D/g,"");
+        if(phone.length===10)phone="91"+phone;
 
-  if (phone.length < 10) {
-    alert("Customer mobile number is missing or invalid.");
-    return;
-  }
+        if(phone.length<10){
+          alert("Customer mobile number is missing or invalid.");
+          return;
+        }
 
-  const message =
-    `Namaste ${o.customer_name || "Customer"} ji,\n\n` +
-    `Your KRISHIV DHOOP order #${o.id} status is: ${select.value}.\n\n` +
-    `Order Total: ₹${o.total || 0}\n` +
-    `Payment: ${o.payment_method || "COD"}\n\n` +
-    `Thank you for shopping with KRISHIV DHOOP!`;
+        const message=
+          `Namaste ${o.customer_name||"Customer"} ji,\n\n`+
+          `Your KRISHIV DHOOP order #${o.id} status is: ${statusSelect.value}.\n\n`+
+          `Order Total: ${money(o.total)}\n`+
+          `Payment: ${o.payment_method||"COD"}\n\n`+
+          `Thank you for shopping with KRISHIV DHOOP!`;
 
-  window.open(
-    "https://wa.me/" + phone + "?text=" + encodeURIComponent(message),
-    "_blank"
-  );
-};
+        window.open(
+          "https://wa.me/"+phone+"?text="+encodeURIComponent(message),
+          "_blank"
+        );
+      };
 
-item.appendChild(whatsapp);
-list.appendChild(item);
-  
+      item.appendChild(whatsapp);
+      list.appendChild(item);
     });
-  }catch(error){list.textContent="Could not load orders: "+error.message;}
+  }catch(error){
+    list.textContent="Could not load orders: "+error.message;
+  }
 }
+
+// CUSTOMERS
+async function loadCustomers(){
+  const list=document.getElementById("customersList");
+  list.textContent="Loading customers...";
+
+  try{
+    const data=await api("/api/admin/customers");
+    const customers=data.customers||[];
+
+    if(!customers.length){
+      list.textContent="No customers found.";
+      return;
+    }
+
+    list.innerHTML="";
+    customers.forEach(c=>{
+      const item=document.createElement("div");
+      item.className="item";
+
+      const title=document.createElement("h3");
+      title.textContent=c.name||"Customer";
+      item.appendChild(title);
+
+      const details=document.createElement("p");
+      details.textContent="Phone: "+c.phone+
+        " | Orders: "+(c.order_count||c.total_orders||0)+
+        " | Order Value: "+money(c.total_spent);
+      item.appendChild(details);
+
+      const address=document.createElement("p");
+      address.textContent="Address: "+(c.address||"-");
+      item.appendChild(address);
+
+      list.appendChild(item);
+    });
+  }catch(error){
+    list.textContent="Could not load customers: "+error.message;
+  }
+}
+
+// CATEGORIES
+function resetCategoryForm(){
+  document.getElementById("categoryForm").reset();
+  document.getElementById("categoryId").value="";
+  document.getElementById("saveCategoryBtn").textContent="Add Category";
+  hideMessage("categoryMsg");
+}
+
+document.getElementById("categoryForm").addEventListener("submit",async function(e){
+  e.preventDefault();
+  hideMessage("categoryMsg");
+
+  const id=document.getElementById("categoryId").value;
+  const body={
+    name:document.getElementById("categoryName").value.trim(),
+    description:document.getElementById("categoryDescription").value.trim()
+  };
+
+  const button=document.getElementById("saveCategoryBtn");
+  button.disabled=true;
+
+  try{
+    await api(id?"/api/admin/categories/"+id:"/api/admin/categories",{
+      method:id?"PUT":"POST",
+      body:JSON.stringify(body)
+    });
+    showMessage("categoryMsg",id?"Category updated.":"Category added.");
+    resetCategoryForm();
+    await loadCategories();
+  }catch(error){
+    showMessage("categoryMsg",error.message,true);
+  }finally{
+    button.disabled=false;
+  }
+});
+
+async function loadCategories(){
+  const list=document.getElementById("categoriesList");
+  list.textContent="Loading categories...";
+
+  try{
+    const data=await api("/api/admin/categories");
+    const categories=data.categories||[];
+    const datalist=document.getElementById("categoryOptions");
+    datalist.innerHTML="";
+
+    categories.forEach(c=>{
+      const option=document.createElement("option");
+      option.value=c.name;
+      datalist.appendChild(option);
+    });
+
+    if(!categories.length){
+      list.textContent="No categories added yet.";
+      return;
+    }
+
+    list.innerHTML="";
+    categories.forEach(c=>{
+      const item=document.createElement("div");
+      item.className="item";
+
+      const title=document.createElement("h3");
+      title.textContent=c.name;
+      item.appendChild(title);
+
+      const desc=document.createElement("p");
+      desc.textContent=c.description||"";
+      item.appendChild(desc);
+
+      const actions=document.createElement("div");
+      actions.className="item-actions";
+
+      const edit=document.createElement("button");
+      edit.textContent="Edit";
+      edit.onclick=()=>{
+        document.getElementById("categoryId").value=c.id;
+        document.getElementById("categoryName").value=c.name;
+        document.getElementById("categoryDescription").value=c.description||"";
+        document.getElementById("saveCategoryBtn").textContent="Update Category";
+        document.getElementById("categoryForm").scrollIntoView({behavior:"smooth"});
+      };
+
+      const del=document.createElement("button");
+      del.textContent="Delete";
+      del.className="danger";
+      del.onclick=async()=>{
+        if(!confirm("Delete this category?"))return;
+        try{
+          await api("/api/admin/categories/"+c.id,{method:"DELETE"});
+          await loadCategories();
+        }catch(error){
+          alert(error.message);
+        }
+      };
+
+      actions.append(edit,del);
+      item.appendChild(actions);
+      list.appendChild(item);
+    });
+  }catch(error){
+    list.textContent="Could not load categories: "+error.message;
+  }
+}
+
+// PAYMENTS
+async function loadPayments(){
+  const list=document.getElementById("paymentsList");
+  list.textContent="Loading payments...";
+
+  try{
+    const data=await api("/api/admin/payments");
+    const payments=data.payments||[];
+
+    if(!payments.length){
+      list.textContent="No payment records found.";
+      return;
+    }
+
+    list.innerHTML="";
+    payments.forEach(p=>{
+      const item=document.createElement("div");
+      item.className="item";
+
+      const title=document.createElement("h3");
+      title.textContent="Payment #"+p.id+" — Order #"+p.order_id;
+      item.appendChild(title);
+
+      const details=document.createElement("p");
+      details.textContent="Customer: "+(p.customer_name||"-")+
+        " | Phone: "+(p.phone||"-");
+      item.appendChild(details);
+
+      const amount=document.createElement("p");
+      amount.textContent="Amount: "+money(p.amount)+
+        " | Method: "+(p.method||"-")+
+        " | Status: "+(p.status||"Pending");
+      item.appendChild(amount);
+
+      const note=document.createElement("p");
+      note.className="muted";
+      note.textContent="To update payment status, open the Orders tab and update the payment status for this order.";
+      item.appendChild(note);
+
+      list.appendChild(item);
+    });
+  }catch(error){
+    list.textContent="Could not load payments: "+error.message;
+  }
+}
+
+// REPORTS
+async function loadReports(){
+  const list=document.getElementById("reportsList");
+  list.textContent="Loading reports...";
+
+  try{
+    const period=document.getElementById("reportPeriod").value;
+    const data=await api("/api/admin/reports?period="+encodeURIComponent(period));
+    const reports=data.reports||[];
+
+    if(!reports.length){
+      list.textContent="No report data found for this period.";
+      return;
+    }
+
+    let html='<div class="table-wrap"><table><thead><tr>'+
+      '<th>Period</th><th>Orders</th><th>Order Value</th><th>Received</th>'+
+      '</tr></thead><tbody>';
+
+    reports.forEach(r=>{
+      html+="<tr><td>"+escapeHTML(r.period||"-")+
+        "</td><td>"+Number(r.orders||0)+
+        "</td><td>"+money(r.order_value)+
+        "</td><td>"+money(r.received)+"</td></tr>";
+    });
+
+    html+="</tbody></table></div>";
+    list.innerHTML=html;
+  }catch(error){
+    list.textContent="Could not load reports: "+error.message;
+  }
+}
+
+// CAMPAIGNS
+function resetCampaignForm(){
+  document.getElementById("campaignForm").reset();
+  document.getElementById("campaignId").value="";
+  document.getElementById("campaignBudget").value="0";
+  document.getElementById("campaignSpent").value="0";
+  document.getElementById("campaignClicks").value="0";
+  document.getElementById("campaignSales").value="0";
+  document.getElementById("campaignFormTitle").textContent="Add Advertisement Campaign";
+  document.getElementById("saveCampaignBtn").textContent="Save Campaign";
+  hideMessage("campaignMsg");
+}
+
+document.getElementById("campaignForm").addEventListener("submit",async function(e){
+  e.preventDefault();
+  hideMessage("campaignMsg");
+
+  const id=document.getElementById("campaignId").value;
+  const body={
+    name:document.getElementById("campaignName").value.trim(),
+    platform:document.getElementById("campaignPlatform").value,
+    status:document.getElementById("campaignStatus").value,
+    budget:Number(document.getElementById("campaignBudget").value||0),
+    spent:Number(document.getElementById("campaignSpent").value||0),
+    clicks:Number(document.getElementById("campaignClicks").value||0),
+    sales:Number(document.getElementById("campaignSales").value||0),
+    start_date:document.getElementById("campaignStart").value,
+    end_date:document.getElementById("campaignEnd").value
+  };
+
+  const button=document.getElementById("saveCampaignBtn");
+  button.disabled=true;
+
+  try{
+    await api(id?"/api/admin/campaigns/"+id:"/api/admin/campaigns",{
+      method:id?"PUT":"POST",
+      body:JSON.stringify(body)
+    });
+    showMessage("campaignMsg",id?"Campaign updated.":"Campaign saved.");
+    resetCampaignForm();
+    await loadCampaigns();
+  }catch(error){
+    showMessage("campaignMsg",error.message,true);
+  }finally{
+    button.disabled=false;
+  }
+});
+
+async function loadCampaigns(){
+  const list=document.getElementById("campaignsList");
+  list.textContent="Loading campaigns...";
+
+  try{
+    const data=await api("/api/admin/campaigns");
+    const campaigns=data.campaigns||[];
+
+    if(!campaigns.length){
+      list.textContent="No campaigns added yet.";
+      return;
+    }
+
+    list.innerHTML="";
+    campaigns.forEach(c=>{
+      const item=document.createElement("div");
+      item.className="item";
+
+      const title=document.createElement("h3");
+      title.textContent=c.name;
+      item.appendChild(title);
+
+      const details=document.createElement("p");
+      details.textContent="Platform: "+(c.platform||"-")+
+        " | Status: "+(c.status||"-")+
+        " | Budget: "+money(c.budget)+
+        " | Spent: "+money(c.spent)+
+        " | Clicks: "+(c.clicks||0)+
+        " | Sales: "+money(c.sales);
+      item.appendChild(details);
+
+      const actions=document.createElement("div");
+      actions.className="item-actions";
+
+      const edit=document.createElement("button");
+      edit.textContent="Edit";
+      edit.onclick=()=>{
+        document.getElementById("campaignId").value=c.id;
+        document.getElementById("campaignName").value=c.name||"";
+        document.getElementById("campaignPlatform").value=c.platform||"";
+        document.getElementById("campaignStatus").value=c.status||"Planned";
+        document.getElementById("campaignBudget").value=c.budget||0;
+        document.getElementById("campaignSpent").value=c.spent||0;
+        document.getElementById("campaignClicks").value=c.clicks||0;
+        document.getElementById("campaignSales").value=c.sales||0;
+        document.getElementById("campaignStart").value=c.start_date||"";
+        document.getElementById("campaignEnd").value=c.end_date||"";
+        document.getElementById("campaignFormTitle").textContent="Edit Campaign";
+        document.getElementById("saveCampaignBtn").textContent="Update Campaign";
+        document.getElementById("campaignForm").scrollIntoView({behavior:"smooth"});
+      };
+
+      const del=document.createElement("button");
+      del.textContent="Delete";
+      del.className="danger";
+      del.onclick=async()=>{
+        if(!confirm("Delete this campaign?"))return;
+        try{
+          await api("/api/admin/campaigns/"+c.id,{method:"DELETE"});
+          await loadCampaigns();
+        }catch(error){
+          alert(error.message);
+        }
+      };
+
+      actions.append(edit,del);
+      item.appendChild(actions);
+      list.appendChild(item);
+    });
+  }catch(error){
+    list.textContent="Could not load campaigns: "+error.message;
+  }
+}
+
+// SETTINGS
+async function loadSettings(){
+  try{
+    const data=await api("/api/admin/settings");
+    const s=data.settings||{};
+
+    document.getElementById("settingStoreName").value=s.store_name||"KRISHIV DHOOP";
+    document.getElementById("settingTagline").value=s.tagline||"";
+    document.getElementById("settingPhone").value=s.contact_phone||"";
+    document.getElementById("settingWhatsapp").value=s.whatsapp_number||"";
+    document.getElementById("settingEmail").value=s.contact_email||"";
+    document.getElementById("settingAddress").value=s.store_address||"";
+    document.getElementById("settingBanner").value=s.banner_image||"";
+    document.getElementById("settingOffer").value=s.offer_text||"";
+    document.getElementById("settingAnnouncement").value=s.announcement||"";
+  }catch(error){
+    showMessage("settingsMsg",error.message,true);
+  }
+}
+
+document.getElementById("settingsForm").addEventListener("submit",async function(e){
+  e.preventDefault();
+  hideMessage("settingsMsg");
+
+  const body={
+    store_name:document.getElementById("settingStoreName").value,
+    tagline:document.getElementById("settingTagline").value,
+    contact_phone:document.getElementById("settingPhone").value,
+    whatsapp_number:document.getElementById("settingWhatsapp").value,
+    contact_email:document.getElementById("settingEmail").value,
+    store_address:document.getElementById("settingAddress").value,
+    banner_image:document.getElementById("settingBanner").value,
+    offer_text:document.getElementById("settingOffer").value,
+    announcement:document.getElementById("settingAnnouncement").value
+  };
+
+  const button=document.getElementById("saveSettingsBtn");
+  button.disabled=true;
+
+  try{
+    await api("/api/admin/settings",{
+      method:"PUT",
+      body:JSON.stringify(body)
+    });
+    showMessage("settingsMsg","Store settings saved successfully.");
+  }catch(error){
+    showMessage("settingsMsg",error.message,true);
+  }finally{
+    button.disabled=false;
+  }
+});
+
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,ch=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[ch]);
+}
+
+// STARTUP
 if(authToken){
   setLoggedIn(true);
-  loadProducts().catch(()=>{logout();});
+  showTab("overview");
 }else{
   setLoggedIn(false);
 }
