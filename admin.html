@@ -336,7 +336,38 @@ async function loadOrders(){
         finally{update.disabled=false;}
       };
       item.append(label,select,update);
-      list.appendChild(item);
+
+const whatsapp = document.createElement("button");
+whatsapp.textContent = "Send WhatsApp";
+whatsapp.style.background = "#218c52";
+whatsapp.style.marginTop = "10px";
+
+whatsapp.onclick = () => {
+  let phone = String(o.phone || "").replace(/\D/g, "");
+
+  if (phone.length === 10) phone = "91" + phone;
+
+  if (phone.length < 10) {
+    alert("Customer mobile number is missing or invalid.");
+    return;
+  }
+
+  const message =
+    `Namaste ${o.customer_name || "Customer"} ji,\n\n` +
+    `Your KRISHIV DHOOP order #${o.id} status is: ${select.value}.\n\n` +
+    `Order Total: ₹${o.total || 0}\n` +
+    `Payment: ${o.payment_method || "COD"}\n\n` +
+    `Thank you for shopping with KRISHIV DHOOP!`;
+
+  window.open(
+    "https://wa.me/" + phone + "?text=" + encodeURIComponent(message),
+    "_blank"
+  );
+};
+
+item.appendChild(whatsapp);
+list.appendChild(item);
+  
     });
   }catch(error){list.textContent="Could not load orders: "+error.message;}
 }
