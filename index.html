@@ -530,18 +530,21 @@ document.getElementById('year').textContent = new Date().getFullYear();
 addButton.textContent = "ADD TO BAG";
 addButton.type = "button";
 addButton.onclick = () => addCart(product.name);
+
 const buyNowButton = document.createElement("button");
 buyNowButton.textContent = "BUY NOW";
 buyNowButton.type = "button";
+buyNowButton.style.cssText = "display:block;width:100%;margin:8px 0;padding:10px;background:#b99a5b;color:white;border:0;cursor:pointer;";
 buyNowButton.onclick = async () => {
   await addCart(product.name);
   if (cart.some(item => item.name === product.name)) {
     openCheckout();
   }
 };
+
+card.appendChild(addButton);
 card.appendChild(buyNowButton);
-      card.appendChild(addButton);
-      container.appendChild(card);
+container.appendChild(card);
     });
 
   } catch (error) {
