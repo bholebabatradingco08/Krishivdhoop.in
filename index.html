@@ -530,7 +530,17 @@ document.getElementById('year').textContent = new Date().getFullYear();
 addButton.textContent = "ADD TO BAG";
 addButton.type = "button";
 addButton.onclick = () => addCart(product.name);
-card.appendChild(addButton);
+const buyNowButton = document.createElement("button");
+buyNowButton.textContent = "BUY NOW";
+buyNowButton.type = "button";
+buyNowButton.onclick = async () => {
+  await addCart(product.name);
+  if (cart.some(item => item.name === product.name)) {
+    openCheckout();
+  }
+};
+card.appendChild(buyNowButton);
+      card.appendChild(addButton);
       container.appendChild(card);
     });
 
