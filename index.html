@@ -570,7 +570,19 @@ card.appendChild(addButton);
 card.appendChild(buyNowButton);
 container.appendChild(card);
     });
+  const searchBox = document.getElementById("productSearch");
 
+if (searchBox) {
+  searchBox.addEventListener("input", () => {
+    const searchText = searchBox.value.toLowerCase().trim();
+
+    [...container.children].forEach(card => {
+      card.style.display = card.textContent
+        .toLowerCase()
+        .includes(searchText) ? "" : "none";
+    });
+  });
+  }
   } catch (error) {
     container.innerHTML = "<p>Products load nahi ho paaye. Please try again.</p>";
     console.error(error);
