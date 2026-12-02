@@ -87,6 +87,16 @@ footer h3{font:normal 27px 'Cormorant Garamond',serif}
 footer p,footer a{font-size:11px;line-height:2;color:#c5b8a6;display:block}
 .copyright{border-top:1px solid #51483c;margin-top:40px;padding-top:20px;text-align:center;font-size:10px;color:#b7a993}
 .cart-message{position:fixed;bottom:20px;right:20px;background:var(--brown);color:white;padding:16px 22px;font-size:12px;display:none;z-index:30}
+  .header-support a {
+  background: var(--gold);
+  color: white;
+  padding: 10px 16px;
+  border-radius: 25px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-decoration: none;
+  display: inline-block;
+  }
 @media(max-width:800px){
 header{height:auto;min-height:76px;padding:14px 5%;flex-wrap:wrap}
 .logo{font-size:24px}
@@ -125,6 +135,11 @@ nav a{font-size:9px}
     <a href="#itr">Luxury Itr</a>
     <a href="#story">Our Story</a>
   </nav>
+  <div class="header-support">
+  <a href="https://wa.me/916396230187" target="_blank">
+    SUPPORT
+  </a>
+  </div>
   <button class="cart" onclick="showCart()">BAG (<span id="cart-count">0</span>)</button>
 </header>
 
