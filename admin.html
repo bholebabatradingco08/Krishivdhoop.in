@@ -152,8 +152,15 @@ page.innerHTML=`
    <span class="status">Preview</span>
   </div>
   <div id="designerPreview" class="designer-preview">
-   <div class="preview-body" id="designerPreviewBody"></div>
+  <div class="preview-body" style="padding:0;overflow:hidden;">
+    <iframe
+      id="realStorePreview"
+      src="https://krishivdhoop.in/?designer_preview=1"
+      title="KRISHIV DHOOP Live Store"
+      style="width:100%;height:750px;border:0;background:#fff;">
+    </iframe>
   </div>
+</div>  
  </div>
 </div>`;
 content.appendChild(page);
