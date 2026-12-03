@@ -600,5 +600,116 @@ if (searchBox) {
 
   <p style="margin-top:14px;font-size:14px;">Available: 10 AM – 6 PM</p>
   </section>
+  <script>
+/* KRISHIV DHOOP - STORE DESIGN CONNECTION */
+(function () {
+  const API = 'https://krishivdhoop-api.bholebabatradingco08.workers.dev';
+
+  function safeImage(url) {
+    try {
+      const u = new URL(url);
+      return u.protocol === 'https:' ? u.href : '';
+    } catch {
+      return '';
+    }
+  }
+
+  function applyDesign(design) {
+    if (!design || typeof design !== 'object') return;
+
+    const sections = Array.isArray(design.sections) ? design.sections : [];
+
+    sections.forEach(section => {
+      if (!section || section.enabled === false) return;
+
+      const type = String(section.type || section.id || '').toLowerCase();
+      const title = section.title || '';
+      const subtitle = section.subtitle || '';
+      const image = safeImage(section.image || section.image_url || '');
+
+      if (type.includes('hero')) {
+        const hero = document.querySelector('.hero');
+        if (!hero) return;
+
+        const heading = hero.querySelector('h1');
+        const paragraph = hero.querySelector('p');
+        const button = hero.querySelector('.btn');
+
+        if (title && heading) heading.textContent = title;
+        if (subtitle && paragraph) paragraph.textContent = subtitle;
+        if (section.button_text && button) {
+          button.textContent = section.button_text;
+        }
+        if (section.button_link && button) {
+          button.href = section.button_link;
+        }
+
+        if (image) {
+          hero.style.backgroundImage =
+            `linear-gradient(90deg,rgba(30,24,17,.78),rgba(30,24,17,.15)),url("${image}")`;
+        }
+      }
+
+      if (type.includes('collection')) {
+        const heading = document.querySelector('#collections .heading h2');
+        const paragraph = document.querySelector('#collections .heading p');
+        if (title && heading) heading.textContent = title;
+        if (subtitle && paragraph) paragraph.textContent = subtitle;
+      }
+
+      if (type.includes('about') || type.includes('story')) {
+        const story = document.querySelector('#story .story');
+        if (!story) return;
+        const heading = story.querySelector('h2');
+        const paragraph = story.querySelector('p');
+        if (title && heading) heading.textContent = title;
+        if (subtitle && paragraph) paragraph.textContent = subtitle;
+      }
+    });
+
+    if (design.theme && typeof design.theme === 'object') {
+      const theme = design.theme;
+      const root = document.documentElement;
+      if (theme.gold) root.style.setProperty('--gold', theme.gold);
+      if (theme.cream) root.style.setProperty('--cream', theme.cream);
+      if (theme.brown) root.style.setProperty('--brown', theme.brown);
+      if (theme.dark) root.style.setProperty('--dark', theme.dark);
+    }
+
+    if (design.logo_text) {
+      const logo = document.querySelector('header .logo');
+      if (logo) logo.textContent = design.logo_text;
+    }
+  }
+
+  // Admin Live Preview se aane wale draft changes
+  window.addEventListener('message', function (event) {
+    if (event.origin !== window.location.origin) return;
+    if (!event.data || event.data.type !== 'KRISHIV_DESIGN_PREVIEW') return;
+    applyDesign(event.data.design);
+  });
+
+  // Customer website par published design load karo
+  if (new URLSearchParams(location.search).has('designer_preview')) return;
+
+  fetch(API + '/api/storefront')
+    .then(response => {
+      if (!response.ok) throw new Error('Store design unavailable');
+      return response.json();
+    })
+    .then(data => {
+      let design = data.published_json || data.design || data;
+
+      if (typeof design === 'string') {
+        try { design = JSON.parse(design); } catch { return; }
+      }
+
+      applyDesign(design);
+    })
+    .catch(error => console.warn('Store design:', error));
+})();
+</script>
 </body>
 </html>
+
+
