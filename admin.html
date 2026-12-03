@@ -244,41 +244,126 @@ function addSection(){
  editSection(selected);
 }
 function editSection(index){
- selected=index;
- const s=currentSections()[index];
- if(!s)return;
- document.getElementById('designerEditor').innerHTML=`
- <label>Section title</label>
- <input id="deTitle" value="${esc(s.title||'')}">
- <label>Subtitle</label>
- <input id="deSubtitle" value="${esc(s.subtitle||'')}">
- ${s.type==='hero'?`
- <label>Button text</label><input id="deButton" value="${esc(s.button||'')}">
- <label>Banner image URL (HTTPS)</label><input id="deImage" type="url" value="${esc(s.image||'')}">
- `:''}
- ${['about','text'].includes(s.type)?`
- <label>Content</label><textarea id="deText">${esc(s.text||'')}</textarea>
- `:''}
- <div class="formactions">
-  <button id="deApply">Apply Changes</button>
-  <button class="secondary" id="deCancel">Cancel</button>
- </div>`;
- document.getElementById('deApply').onclick=()=>{
-  s.title=document.getElementById('deTitle').value;
-  s.subtitle=document.getElementById('deSubtitle').value;
-  if(s.type==='hero'){
-   s.button=document.getElementById('deButton').value;
-   s.image=safeUrl(document.getElementById('deImage').value);
-  }
-  if(['about','text'].includes(s.type))s.text=document.getElementById('deText').value;
-  renderDesigner();
-  editSection(index);
-  msg('Section updated');
- };
- document.getElementById('deCancel').onclick=()=>{
-  document.getElementById('designerEditor').innerHTML='Select a section to edit its content.';
- };
+  selected = index;
+  const s = currentSections()[index];
+  if(!s) return;
+
+  document.getElementById('designerEditor').innerHTML = `
+    <h3>Customize Section</h3>
+
+    <label>Section Title</label>
+    <input id="deTitle" value="${esc(s.title||'')}">
+
+    <label>Subtitle</label>
+    <input id="deSubtitle" value="${esc(s.subtitle||'')}">
+
+    <label>Image URL</label>
+    <input id="deImage" value="${esc(s.image||'')}" placeholder="https://...">
+
+    <label>Upload Your Image</label>
+    <input id="deUpload" type="file" accept="image/*">
+
+    <label>Button Text</label>
+    <input id="deButton" value="${esc(s.button||'')}">
+
+    <label>Button Link</label>
+    <input id="deLink" value="${esc(s.button_link||'')}">
+
+    <label>Section Content</label>
+    <textarea id="deText">${esc(s.text||'')}</textarea>
+
+    <label>Background Color</label>
+    <input id="deBackground" type="color" value="${s.background||'#ffffff'}">
+
+    <label>Text Color</label>
+    <input id="deColor" type="color" value="${s.color||'#333333'}">
+
+    <label>Text Alignment</label>
+    <select id="deAlign">
+      <option value="left" ${s.align==='left'?'selected':''}>Left</option>
+      <option value="center" ${s.align==='center'?'selected':''}>Center</option>
+      <option value="right" ${s.align==='right'?'selected':''}>Right</option>
+    </select>
+
+    <label>Section Spacing</label>
+    <input id="deSpacing" type="number" min="0" max="150" value="${Number(s.spacing)||30}">
+
+    <div class="formactions">
+      <button id="deApply">Apply Changes</button>
+      <button class="secondary" id="deCancel">Cancel</button>
+    </div>
+  `;
+
+  document.getElementById('deUpload').onchange = async function(){
+    const file = this.files[0];
+    if(!file) return;
+
+    if(!file.type.startsWith('image/')){
+      msg('Please select an image');
+      return;
+    }
+
+    if(file.size > 5 * 1024 * 1024){
+      msg('Please select an image under 5 MB');
+      return;
+    }
+
+    try{
+      const data = await new Promise((resolve,reject)=>{
+        const reader = new FileReader();
+        reader.onload = ()=>resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+
+      const img = new Image();
+      img.src = data;
+
+      await new Promise((resolve,reject)=>{
+        img.onload = resolve;
+        img.onerror = reject;
+      });
+
+      const canvas = document.createElement('canvas');
+      const scale = Math.min(1,1200/img.width,1200/img.height);
+      canvas.width = Math.round(img.width*scale);
+      canvas.height = Math.round(img.height*scale);
+
+      canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+
+      s.image = canvas.toDataURL('image/jpeg',0.65);
+      document.getElementById('deImage').value = '';
+      renderPreview();
+      msg('Image selected');
+    }catch(error){
+      msg('Image could not be loaded');
+    }
+  };
+
+  document.getElementById('deApply').onclick = ()=>{
+    s.title = document.getElementById('deTitle').value;
+    s.subtitle = document.getElementById('deSubtitle').value;
+    s.image = document.getElementById('deImage').value.trim() || s.image || '';
+    s.button = document.getElementById('deButton').value;
+    s.button_link = document.getElementById('deLink').value;
+    s.text = document.getElementById('deText').value;
+    s.background = document.getElementById('deBackground').value;
+    s.color = document.getElementById('deColor').value;
+    s.align = document.getElementById('deAlign').value;
+    s.spacing = Number(document.getElementById('deSpacing').value)||30;
+
+    renderDesigner();
+    editSection(index);
+    renderPreview();
+    msg('Section updated');
+  };
+
+  document.getElementById('deCancel').onclick = ()=>{
+    document.getElementById('designerEditor').innerHTML =
+      'Select a section to edit its content.';
+  };
 }
+
 function deleteSection(index){
  if(!confirm('Delete this section?'))return;
  currentSections().splice(index,1);
