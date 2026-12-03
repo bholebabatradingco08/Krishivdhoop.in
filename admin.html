@@ -70,4 +70,273 @@ async function loadSettings(){let d=data(await api('/api/admin/settings'));let a
 $('settingsForm').onsubmit=async e=>{e.preventDefault();let settings={};$('settingsFields').querySelectorAll('[data-setting]').forEach(x=>settings[x.dataset.setting]=x.value);try{await api('/api/admin/settings','PUT',{settings});msg('Settings saved')}catch(x){msg(x.message)}};
 window.addEventListener('resize',()=>{if(!$('page-dashboard').classList.contains('active'))return;renderChart({})});
 if(token){logged(false);refreshAll().catch(e=>msg(e.message))}else logged(true);
-</script></body></html>
+</script>
+  <script>
+/* KRISHIV DHOOP - ADVANCED STORE DESIGNER */
+(function(){
+const nav=document.getElementById('nav');
+const content=document.querySelector('.content');
+if(!nav||!content)return;
+
+const style=document.createElement('style');
+style.textContent=`
+#page-designer .designer-layout{display:grid;grid-template-columns: minmax(260px,350px) minmax(0,1fr);gap:16px}
+#page-designer .designer-preview{background:#fff;border:1px solid #e5ebe7;border-radius:12px;overflow:hidden;min-height:500px}
+#page-designer .preview-top{padding:13px;background:#f5f8f6;border-bottom:1px solid #e5ebe7;display:flex;justify-content:space-between;align-items:center}
+#page-designer .preview-body{padding:16px}
+#page-designer .preview-hero{padding:35px 20px;background:linear-gradient(120deg,#145c3c,#249b62);color:white;border-radius:10px;margin-bottom:15px}
+#page-designer .preview-hero h2{font-size:25px;margin:0 0 10px}
+#page-designer .preview-section{border:1px solid #e7ece9;border-radius:9px;padding:14px;margin:12px 0}
+#page-designer .designer-item{border:1px solid #e1e9e4;border-radius:9px;padding:12px;margin:9px 0;background:#fff}
+#page-designer .designer-item.dragging{opacity:.4}
+#page-designer .designer-item.dragover{border:2px dashed #168653}
+#page-designer .designer-item-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#page-designer .designer-item-head strong{font-size:13px}
+#page-designer .designer-item-actions{display:flex;gap:5px;flex-wrap:wrap}
+#page-designer .designer-item-actions button{padding:6px 9px;font-size:11px}
+#page-designer .designer-products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#page-designer .designer-product{border:1px solid #e7ece9;border-radius:8px;padding:8px;text-align:center;font-size:12px}
+#page-designer .designer-product img{width:100%;height:90px;object-fit:contain}
+#page-designer .designer-categories{display:flex;flex-wrap:wrap;gap:8px}
+#page-designer .designer-categories span{background:#e8f6ee;padding:10px;border-radius:8px;color:#168653}
+#page-designer .designer-editor{border-top:1px solid #e7ece9;margin-top:12px;padding-top:12px}
+#page-designer .designer-editor label{margin-top:8px}
+#page-designer .designer-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:850px){#page-designer .designer-layout{grid-template-columns:1fr}}
+@media(max-width:450px){#page-designer .designer-products{grid-template-columns:repeat(2,minmax(0,1fr))}}
+`;
+document.head.appendChild(style);
+
+const navButton=document.createElement('button');
+navButton.dataset.page='designer';
+navButton.innerHTML='✦　Store Designer';
+nav.appendChild(navButton);
+
+const page=document.createElement('section');
+page.id='page-designer';
+page.className='section';
+page.innerHTML=`
+<div class="head">
+ <div><h1>Store Designer</h1><p>Design your KRISHIV DHOOP storefront.</p></div>
+ <div class="designer-actions">
+  <button class="secondary" id="designerReload">↻ Reload</button>
+  <button class="secondary" id="designerSave">Save Draft</button>
+  <button id="designerPublish">Publish Store</button>
+ </div>
+</div>
+<div class="notice">Drag sections to reorder them. Changes are saved as a draft until you publish.</div>
+<div class="designer-layout">
+ <div>
+  <div class="panel">
+   <div class="ph"><h2>Store Sections</h2></div>
+   <div class="toolbar">
+    <select id="designerAddType">
+     <option value="hero">Hero Banner</option>
+     <option value="categories">Category Grid</option>
+     <option value="products">Featured Products</option>
+     <option value="about">About Store</option>
+     <option value="text">Custom Text</option>
+    </select>
+    <button id="designerAdd">＋ Add Section</button>
+   </div>
+   <div id="designerSections"></div>
+  </div>
+  <div class="panel">
+   <div class="ph"><h2>Section Editor</h2></div>
+   <div id="designerEditor" class="muted">Select a section to edit its content.</div>
+  </div>
+ </div>
+ <div class="panel">
+  <div class="preview-top">
+   <b>Live Store Preview</b>
+   <span class="status">Preview</span>
+  </div>
+  <div id="designerPreview" class="designer-preview">
+   <div class="preview-body" id="designerPreviewBody"></div>
+  </div>
+ </div>
+</div>`;
+content.appendChild(page);
+
+let design={sections:[]};
+let selected=-1;
+let dragIndex=-1;
+
+function defaultDesign(){
+ return {sections:[
+  {type:'hero',title:'Welcome to KRISHIV DHOOP',subtitle:'हर प्रार्थना में सुगंध',button:'Shop Now',image:''},
+  {type:'categories',title:'Shop by Category',subtitle:'Explore our collection'},
+  {type:'products',title:'Featured Products',subtitle:'Our popular products'},
+  {type:'about',title:'About KRISHIV DHOOP',text:'Bringing fragrance and devotion to every prayer.'}
+ ]};
+}
+function safeUrl(value){
+ try{
+  const u=new URL(value);
+  return u.protocol==='https:'?u.href:'';
+ }catch{return '';}
+}
+function currentSections(){
+ if(!Array.isArray(design.sections))design.sections=[];
+ return design.sections;
+}
+function renderDesigner(){
+ const sections=currentSections();
+ const list=document.getElementById('designerSections');
+ list.innerHTML=sections.map((s,i)=>`
+ <div class="designer-item" draggable="true" data-index="${i}">
+  <div class="designer-item-head">
+   <strong>☰ ${esc(s.title||typeName(s.type))}</strong>
+   <div class="designer-item-actions">
+    <button class="secondary" data-edit="${i}">Edit</button>
+    <button class="danger" data-delete="${i}">Delete</button>
+   </div>
+  </div>
+  <div class="tiny muted">${esc(typeName(s.type))}</div>
+ </div>`).join('')||'<div class="empty">No sections. Add a section to start.</div>';
+
+ list.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editSection(Number(b.dataset.edit)));
+ list.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteSection(Number(b.dataset.delete)));
+
+ list.querySelectorAll('.designer-item').forEach(el=>{
+  el.addEventListener('dragstart',()=>{dragIndex=Number(el.dataset.index);el.classList.add('dragging')});
+  el.addEventListener('dragend',()=>{dragIndex=-1;el.classList.remove('dragging');list.querySelectorAll('.designer-item').forEach(x=>x.classList.remove('dragover'))});
+  el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('dragover')});
+  el.addEventListener('dragleave',()=>el.classList.remove('dragover'));
+  el.addEventListener('drop',e=>{
+   e.preventDefault();
+   const target=Number(el.dataset.index);
+   if(dragIndex<0||dragIndex===target)return;
+   const moved=sections.splice(dragIndex,1)[0];
+   sections.splice(target,0,moved);
+   selected=target;
+   renderDesigner();
+   renderPreview();
+  });
+ });
+ renderPreview();
+}
+function typeName(t){
+ return ({hero:'Hero Banner',categories:'Category Grid',products:'Featured Products',about:'About Store',text:'Custom Text'})[t]||'Store Section';
+}
+function addSection(){
+ const type=document.getElementById('designerAddType').value;
+ const section={type,title:typeName(type),subtitle:'',text:'',button:'',image:''};
+ if(type==='hero'){
+  section.title='Welcome to KRISHIV DHOOP';
+  section.subtitle='हर प्रार्थना में सुगंध';
+  section.button='Shop Now';
+ }
+ if(type==='categories')section.title='Shop by Category';
+ if(type==='products')section.title='Featured Products';
+ if(type==='about')section.title='About KRISHIV DHOOP';
+ if(type==='text')section.title='New Section';
+ currentSections().push(section);
+ selected=currentSections().length-1;
+ renderDesigner();
+ editSection(selected);
+}
+function editSection(index){
+ selected=index;
+ const s=currentSections()[index];
+ if(!s)return;
+ document.getElementById('designerEditor').innerHTML=`
+ <label>Section title</label>
+ <input id="deTitle" value="${esc(s.title||'')}">
+ <label>Subtitle</label>
+ <input id="deSubtitle" value="${esc(s.subtitle||'')}">
+ ${s.type==='hero'?`
+ <label>Button text</label><input id="deButton" value="${esc(s.button||'')}">
+ <label>Banner image URL (HTTPS)</label><input id="deImage" type="url" value="${esc(s.image||'')}">
+ `:''}
+ ${['about','text'].includes(s.type)?`
+ <label>Content</label><textarea id="deText">${esc(s.text||'')}</textarea>
+ `:''}
+ <div class="formactions">
+  <button id="deApply">Apply Changes</button>
+  <button class="secondary" id="deCancel">Cancel</button>
+ </div>`;
+ document.getElementById('deApply').onclick=()=>{
+  s.title=document.getElementById('deTitle').value;
+  s.subtitle=document.getElementById('deSubtitle').value;
+  if(s.type==='hero'){
+   s.button=document.getElementById('deButton').value;
+   s.image=safeUrl(document.getElementById('deImage').value);
+  }
+  if(['about','text'].includes(s.type))s.text=document.getElementById('deText').value;
+  renderDesigner();
+  editSection(index);
+  msg('Section updated');
+ };
+ document.getElementById('deCancel').onclick=()=>{
+  document.getElementById('designerEditor').innerHTML='Select a section to edit its content.';
+ };
+}
+function deleteSection(index){
+ if(!confirm('Delete this section?'))return;
+ currentSections().splice(index,1);
+ selected=-1;
+ document.getElementById('designerEditor').innerHTML='Select a section to edit its content.';
+ renderDesigner();
+}
+function renderPreview(){
+ const body=document.getElementById('designerPreviewBody');
+ const sections=currentSections();
+ body.innerHTML=sections.map(s=>{
+  if(s.type==='hero'){
+   const image=safeUrl(s.image);
+   return `<div class="preview-hero" ${image?`style="background-image:linear-gradient(#145c3ccc,#145c3ccc),url('${image}');background-size:cover;background-position:center"`:''}>
+    <h2>${esc(s.title)}</h2><p>${esc(s.subtitle)}</p>
+    ${s.button?`<span class="status">${esc(s.button)}</span>`:''}
+   </div>`;
+  }
+  if(s.type==='categories'){
+   const cats=categories.length?categories.map(c=>`<span>${esc(c.name)}</span>`).join(''):'<span>Dhoop Cone</span><span>Dhoop Stick</span><span>Sambani Cup</span>';
+   return `<div class="preview-section"><h3>${esc(s.title)}</h3><p class="muted">${esc(s.subtitle)}</p><div class="designer-categories">${cats}</div></div>`;
+  }
+  if(s.type==='products'){
+   const ps=products.slice(0,6);
+   return `<div class="preview-section"><h3>${esc(s.title)}</h3><p class="muted">${esc(s.subtitle)}</p><div class="designer-products">${ps.map(p=>`<div class="designer-product">${p.image_url?`<img src="${esc(safeUrl(p.image_url))}" alt="">`:''}<b>${esc(p.name)}</b><p>${money(p.price)}</p></div>`).join('')||'<p class="muted">Products will appear here.</p>'}</div></div>`;
+  }
+  return `<div class="preview-section"><h3>${esc(s.title)}</h3><p>${esc(s.text||s.subtitle||'')}</p></div>`;
+ }).join('')||'<div class="empty">Your storefront preview will appear here.</div>';
+}
+async function loadDesign(){
+ const result=await api('/api/admin/store-design');
+ design=result.draft&&typeof result.draft==='object'?result.draft:defaultDesign();
+ if(!Array.isArray(design.sections))design=defaultDesign();
+ selected=-1;
+ document.getElementById('designerEditor').innerHTML='Select a section to edit its content.';
+ renderDesigner();
+ msg('Store design loaded');
+}
+async function saveDesign(){
+ await api('/api/admin/store-design/draft','PUT',{design});
+ msg('Draft saved successfully');
+}
+async function publishDesign(){
+ if(!confirm('Publish this store design?'))return;
+ await saveDesign();
+ await api('/api/admin/store-design/publish','POST',{});
+ msg('Store design published successfully');
+}
+document.getElementById('designerAdd').onclick=addSection;
+document.getElementById('designerSave').onclick=()=>saveDesign().catch(e=>msg(e.message));
+document.getElementById('designerPublish').onclick=()=>publishDesign().catch(e=>msg(e.message));
+document.getElementById('designerReload').onclick=()=>loadDesign().catch(e=>msg(e.message));
+navButton.onclick=()=>showPage('designer');
+const originalShowPage=showPage;
+window.showPage=function(p){
+ originalShowPage(p);
+ if(p==='designer'&&!window.designerLoaded){
+  window.designerLoaded=true;
+  loadDesign().catch(e=>msg(e.message));
+ }
+};
+window.addEventListener('storage',()=>{});
+})();
+</script>
+</body>
+</html>
+
+
