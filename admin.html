@@ -287,26 +287,24 @@ function deleteSection(index){
  renderDesigner();
 }
 function renderPreview(){
- const body=document.getElementById('designerPreviewBody');
- const sections=currentSections();
- body.innerHTML=sections.map(s=>{
-  if(s.type==='hero'){
-   const image=safeUrl(s.image);
-   return `<div class="preview-hero" ${image?`style="background-image:linear-gradient(#145c3ccc,#145c3ccc),url('${image}');background-size:cover;background-position:center"`:''}>
-    <h2>${esc(s.title)}</h2><p>${esc(s.subtitle)}</p>
-    ${s.button?`<span class="status">${esc(s.button)}</span>`:''}
-   </div>`;
+  const frame = document.getElementById('realStorePreview');
+  if (!frame) return;
+
+  const sendDesign = () => {
+    if (!frame.contentWindow) return;
+
+    frame.contentWindow.postMessage({
+      type: 'KRISHIV_DESIGN_PREVIEW',
+      design: design
+    }, window.location.origin);
+  };
+
+  if (frame.dataset.previewReady !== 'yes') {
+    frame.addEventListener('load', sendDesign);
+    frame.dataset.previewReady = 'yes';
   }
-  if(s.type==='categories'){
-   const cats=categories.length?categories.map(c=>`<span>${esc(c.name)}</span>`).join(''):'<span>Dhoop Cone</span><span>Dhoop Stick</span><span>Sambani Cup</span>';
-   return `<div class="preview-section"><h3>${esc(s.title)}</h3><p class="muted">${esc(s.subtitle)}</p><div class="designer-categories">${cats}</div></div>`;
-  }
-  if(s.type==='products'){
-   const ps=products.slice(0,6);
-   return `<div class="preview-section"><h3>${esc(s.title)}</h3><p class="muted">${esc(s.subtitle)}</p><div class="designer-products">${ps.map(p=>`<div class="designer-product">${p.image_url?`<img src="${esc(safeUrl(p.image_url))}" alt="">`:''}<b>${esc(p.name)}</b><p>${money(p.price)}</p></div>`).join('')||'<p class="muted">Products will appear here.</p>'}</div></div>`;
-  }
-  return `<div class="preview-section"><h3>${esc(s.title)}</h3><p>${esc(s.text||s.subtitle||'')}</p></div>`;
- }).join('')||'<div class="empty">Your storefront preview will appear here.</div>';
+
+  sendDesign();
 }
 async function loadDesign(){
  const result=await api('/api/admin/store-design');
@@ -315,7 +313,8 @@ async function loadDesign(){
  selected=-1;
  document.getElementById('designerEditor').innerHTML='Select a section to edit its content.';
  renderDesigner();
- msg('Store design loaded');
+renderPreview(); 
+  msg('Store design loaded');
 }
 async function saveDesign(){
  await api('/api/admin/store-design/draft','PUT',{design});
